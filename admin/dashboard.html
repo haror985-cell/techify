@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DropTechify - Admin Dashboard</title>
+    <link rel="icon" type="image/x-icon" href="../assets/imgs/logo/favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6421FF;
+            --secondary: #1C1C25;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8f9fa;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--secondary);
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar .logo {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar .logo img {
+            max-width: 150px;
+        }
+
+        .sidebar .nav-link {
+            color: #fff;
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+        }
+
+        .topbar {
+            background: #fff;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stats-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .stats-card .icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .table-container {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #5419d9;
+        }
+
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #dc3545;
+            color: #fff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chart-container {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <img src="../assets/imgs/logo/logo-light.png" alt="DropTechify">
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link active" href="#" data-page="dashboard">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a class="nav-link" href="#" data-page="reviews">
+                <i class="fas fa-star"></i> Reviews
+            </a>
+            <a class="nav-link" href="#" data-page="about">
+                <i class="fas fa-info-circle"></i> About Us
+            </a>
+            <a class="nav-link" href="#" data-page="portfolio">
+                <i class="fas fa-briefcase"></i> Portfolio
+            </a>
+            <a class="nav-link" href="#" data-page="pricing">
+                <i class="fas fa-dollar-sign"></i> Pricing
+            </a>
+            <a class="nav-link" href="#" data-page="services">
+                <i class="fas fa-cogs"></i> Core Services
+            </a>
+            <a class="nav-link" href="#" data-page="blog">
+                <i class="fas fa-blog"></i> Blog
+            </a>
+            <a class="nav-link" href="#" data-page="contacts" style="position: relative;">
+                <i class="fas fa-envelope"></i> Contacts
+                <span class="notification-badge" id="contactBadge" style="position: absolute; top: 5px; right: 15px;">0</span>
+            </a>
+            <a class="nav-link" href="#" data-page="footer">
+                <i class="fas fa-align-center"></i> Footer Settings
+            </a>
+            <a class="nav-link" href="#" data-page="navbar">
+                <i class="fas fa-bars"></i> Navbar Settings
+            </a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page-content active">
+            <div class="topbar">
+                <h4 class="mb-0">Dashboard Overview</h4>
+                <div>
+                    <button class="btn btn-primary"><i class="fas fa-bell"></i> Notifications</button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="icon bg-primary text-white">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <h6 class="text-muted">Total Sales</h6>
+                        <h3 id="totalSales">$0</h3>
+                        <small class="text-success"><i class="fas fa-arrow-up"></i> 0% from last month</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="icon bg-success text-white">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <h6 class="text-muted">Orders</h6>
+                        <h3 id="totalOrders">0</h3>
+                        <small class="text-success"><i class="fas fa-arrow-up"></i> 0% from last month</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="icon bg-info text-white">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h6 class="text-muted">Total Visitors</h6>
+                        <h3 id="totalVisitors">0</h3>
+                        <small class="text-danger"><i class="fas fa-arrow-down"></i> 0% from last month</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="icon bg-warning text-white">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <h6 class="text-muted">Reviews</h6>
+                        <h3 id="totalReviews">0</h3>
+                        <small class="text-success"><i class="fas fa-arrow-up"></i> 0% from last month</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-8">
+                    <div class="chart-container">
+                        <h5>Sales Report</h5>
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="chart-container">
+                        <h5>Country Sales</h5>
+                        <div id="countrySales">
+                            <div class="d-flex justify-content-between mb-3">
+                                <span>USA</span>
+                                <span>$0</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span>UK</span>
+                                <span>$0</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span>Pakistan</span>
+                                <span>$0</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span>India</span>
+                                <span>$0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="table-container">
+                        <h5>Recent Orders</h5>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Service</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentOrders">
+                                <tr>
+                                    <td colspan="6" class="text-center">No orders yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews Page -->
+        <div id="reviews" class="page-content">
+            <div class="topbar">
+                <h4 class="mb-0">Manage Reviews</h4>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addReviewModal">
+                    <i class="fas fa-plus"></i> Add Review
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Client Name</th>
+                            <th>Position</th>
+                            <th>Review</th>
+                            <th>Rating</th>
+                            <th>Image</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reviewsList">
+                        <tr>
+                            <td colspan="6" class="text-center">No reviews added yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- About Us Page -->
+        <div id="about" class="page-content">
+            <div class="topbar">
+                <h4 class="mb-0">About Us Settings</h4>
+                <button class="btn btn-primary" onclick="saveAbout()">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Company Title</label>
+                        <input type="text" class="form-control" id="aboutTitle" value="Turning Ideas Into Powerful Digital Solutions">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="aboutDescription" rows="5">At DropTechify, we go beyond coding — we create digital ecosystems that help brands grow and stand out.</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Video URL (YouTube)</label>
+                        <input type="text" class="form-control" id="aboutVideo" placeholder="https://www.youtube.com/watch?v=...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Feature 1</label>
+                        <input type="text" class="form-control" id="aboutFeature1" value="Tailored Development Solutions">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Feature 2</label>
+                        <input type="text" class="form-control" id="aboutFeature2" value="Client-Focused Collaboration">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Portfolio Page -->
+        <div id="portfolio" class="page-content">
+            <div class="topbar">
+                <h4 class="mb-0">Manage Portfolio</h4>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPortfolioModal">
+                    <i class="fas fa-plus"></i> Add Project
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Project Name</th>
+                            <th>Category</th>
+                            <th>Client</th>
+                            <th>Date</th>
+                            <th>Image</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="portfolioList">
+                        <tr>
+                            <td colspan="6" class="text-center">No projects added yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pricing Page -->
+        <div id="pricing" class="page-content">
+            <div class="topbar">
+                <h4 class="mb-0">Manage Pricing Plans</h4>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPricingModal">
+                    <i class="fas fa-plus"></i> Add Plan
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Plan Name</th>
+                            <th>Price</th>
+                            <th>Features</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pricingList">
+                        <tr>
+                            <td colspan="4" class="text-center">No pricing plans added yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Services Page -->
+        <div id="services" class="page-content">
+            <div class="topbar">
+                <h4 class="mb-0">Manage Core Services</h4>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addServiceModal">
+                    <i class="fas fa-plus"></i> Add Service
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Service Name</th>
+                            <th>Description</th>
+                            <th>Icon</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="servicesList">
+                        <tr>
+                            <td colspan="4" class="text-center">No services added yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Blog Page -->
+        <div id="blog" class="page-content">
+            <div class="topbar">
+                <h4 class="mb-0">Manage Blog Posts</h4>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBlogModal">
+                    <i class="fas fa-plus"></i> Add Post
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="blogList">
+                        <tr>
+                            <td colspan="5" class="text-center">No blog posts added yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Contacts Page -->
+        <div id="contacts" class="page-content">
+            <div class="topbar">
+                <h4 class="mb-0">Contact Inquiries</h4>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Subject</th>
+                            <th>Message</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="contactsList">
+                        <tr>
+                            <td colspan="7" class="text-center">No contact inquiries yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer Page -->
+        <div id="footer" class="page-content">
+            <div class="topbar">
+                <h4 class="mb-0">Footer Settings</h4>
+                <button class="btn btn-primary" onclick="saveFooter()">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Company Description</label>
+                        <textarea class="form-control" id="footerDescription" rows="3">We are passionate about empowering businesses through innovative and reliable technology solutions.</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <input type="text" class="form-control" id="footerAddress" value="1234 Elm Street, Suite 500 San Francisco, CA 94107">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text" class="form-control" id="footerPhone" value="+923030273718">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="footerEmail" value="teamdroptechify@gmail.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Office Hours</label>
+                        <input type="text" class="form-control" id="footerHours" value="8:00 AM - 7:00 PM">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Facebook URL</label>
+                        <input type="text" class="form-control" id="footerFacebook">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Twitter URL</label>
+                        <input type="text" class="form-control" id="footerTwitter">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">LinkedIn URL</label>
+                        <input type="text" class="form-control" id="footerLinkedin">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navbar Page -->
+        <div id="navbar" class="page-content">
+            <div class="topbar">
+                <h4 class="mb-0">Navbar Settings</h4>
+                <button class="btn btn-primary" onclick="saveNavbar()">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Contact Phone</label>
+                        <input type="text" class="form-control" id="navbarPhone" value="+923030273718">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Promotion Message</label>
+                        <input type="text" class="form-control" id="navbarPromo" value="Flat 30% discount on all development services — valid this month only">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Review Modal -->
+    <div class="modal fade" id="addReviewModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Review</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addReviewForm">
+                        <div class="mb-3">
+                            <label class="form-label">Client Name</label>
+                            <input type="text" class="form-control" name="clientName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Position</label>
+                            <input type="text" class="form-control" name="position" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Review Text</label>
+                            <textarea class="form-control" name="reviewText" rows="4" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Rating</label>
+                            <select class="form-control" name="rating" required>
+                                <option value="5">5 Stars</option>
+                                <option value="4">4 Stars</option>
+                                <option value="3">3 Stars</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Link to Portfolio Project (Optional)</label>
+                            <select class="form-control" name="portfolioId" id="reviewPortfolioSelect">
+                                <option value="">General Review (Not linked to specific project)</option>
+                            </select>
+                            <small class="text-muted">Select a portfolio project to display this review on its details page</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Client Image URL</label>
+                            <input type="url" class="form-control" name="reviewImageUrl" placeholder="https://example.com/image.jpg">
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="addReview()" data-bs-dismiss="modal">Add Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Portfolio Modal -->
+    <div class="modal fade" id="addPortfolioModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Project</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addPortfolioForm">
+                        <div class="mb-3">
+                            <label class="form-label">Project Name</label>
+                            <input type="text" class="form-control" name="projectName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Category / Tab</label>
+                            <select class="form-control" name="category" id="portfolioCategorySelect" required>
+                                <option value="">Select existing or create new</option>
+                                <option value="Ecommerce">Ecommerce</option>
+                                <option value="Business">Business</option>
+                                <option value="IT Solution">IT Solution</option>
+                                <option value="Startup">Startup</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="_new_">+ Create New Tab</option>
+                            </select>
+                            <input type="text" class="form-control mt-2" name="newCategory" id="newCategoryInput" placeholder="Enter new tab name" style="display: none;">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Client Name</label>
+                            <input type="text" class="form-control" name="client" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Project Date</label>
+                            <input type="text" class="form-control" name="date" placeholder="e.g., Dec 15, 2024" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Short Description</label>
+                            <textarea class="form-control" name="description" rows="2" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Full Description (for details page)</label>
+                            <textarea class="form-control" name="fullDescription" rows="4"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Technologies Used</label>
+                            <input type="text" class="form-control" name="technologies" placeholder="e.g., ASP.NET, React, SQL">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Project Image URL</label>
+                            <input type="url" class="form-control" name="imageUrl" placeholder="https://example.com/project.jpg" required>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="addPortfolio()" data-bs-dismiss="modal">Add Project</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Pricing Modal -->
+    <div class="modal fade" id="addPricingModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Pricing Plan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addPricingForm">
+                        <div class="mb-3">
+                            <label class="form-label">Plan Name</label>
+                            <input type="text" class="form-control" name="planName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Price</label>
+                            <input type="text" class="form-control" name="price" placeholder="$1,000" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Features (comma separated)</label>
+                            <textarea class="form-control" name="features" rows="4" placeholder="Feature 1, Feature 2, Feature 3" required></textarea>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="addPricing()" data-bs-dismiss="modal">Add Plan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Service Modal -->
+    <div class="modal fade" id="addServiceModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Service</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addServiceForm">
+                        <div class="mb-3">
+                            <label class="form-label">Service Name</label>
+                            <input type="text" class="form-control" name="serviceName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Icon Class</label>
+                            <input type="text" class="form-control" name="icon" placeholder="fa-solid fa-cogs" required>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="addService()" data-bs-dismiss="modal">Add Service</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Blog Modal -->
+    <div class="modal fade" id="addBlogModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Blog Post</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addBlogForm">
+                        <div class="mb-3">
+                            <label class="form-label">Post Title</label>
+                            <input type="text" class="form-control" name="title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Author</label>
+                            <input type="text" class="form-control" name="author" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="text" class="form-control" name="date" placeholder="Dec 15, 2024" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            <select class="form-control" name="category" required>
+                                <option value="Technology">Technology</option>
+                                <option value="Business">Business</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="IT Solution">IT Solution</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Excerpt</label>
+                            <textarea class="form-control" name="excerpt" rows="3" placeholder="Short description for preview" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Full Content</label>
+                            <textarea class="form-control" name="content" rows="6" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Featured Image URL</label>
+                            <input type="url" class="form-control" name="imageUrl" placeholder="https://example.com/blog-image.jpg" required>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="addBlog()" data-bs-dismiss="modal">Add Blog Post</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <script type="module" src="dashboard.js"></script>
+</body>
+</html>

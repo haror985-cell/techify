@@ -1,0 +1,26 @@
+HTTrack3.49-2+htsswf+htsjava launched on Sat, 01 Nov 2025 17:20:06 at https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/html/index.html +*.png +*.gif +*.jpg +*.jpeg +*.css +*.js -ad.doubleclick.net/* -mime:application/foobar
+(winhttrack -qwC2%Ps2u1%s%uN0%I0p3DaK0H0%kf2A25000%f#f -F "Mozilla/4.5 (compatible; HTTrack 3.0x; Windows 98)" -%F "<!-- Mirrored from %s%s by HTTrack Website Copier/3.x [XR&CO'2014], %s -->" -%l "en, *" https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/html/index.html -O1 "D:\dashboard template" +*.png +*.gif +*.jpg +*.jpeg +*.css +*.js -ad.doubleclick.net/* -mime:application/foobar )
+
+Information, Warnings and Errors reported for this mirror:
+note:	the hts-log.txt file, and hts-cache folder, may contain sensitive information,
+	such as username/password authentication for websites mirrored in this project
+	do not share these files/folders if you want these information to remain private
+
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/html/)mi=W/_ (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/html/index.html)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/images/photos/22.jpg (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/style.css)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/img/media/bg-profileimage.jpg (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/style.css)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/img/pngs/15.png (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/style.css)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/plugins/dtree/images/misc.png (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/plugins.css)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/plugins/fancyuploder/fancy_microphone.png (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/plugins.css)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/plugins/fancyuploder/fancy_webcam.png (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/plugins.css)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/plugins/leaflet/images/layers.png (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/plugins.css)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/plugins/leaflet/images/layers-2x.png (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/plugins.css)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/img/controls.png (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/plugins.css)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/owl.video.play.png (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/plugins.css)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/images/faces/female/6.jpg (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/plugins.css)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/images/faces/male/13.jpg (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/plugins.css)
+17:20:54	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/images/faces/female/15.jpg (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/css/plugins.css)
+17:21:25	Error: 	"Not Found" (404) at link https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/switcher/images/media/bg.jpg (from https://preview.sprukomarket.com/html/bootstrap/viboon/viboon/assets/switcher/demo.css)
+
+HTTrack Website Copier/3.49-2 mirror complete in 1 minutes 32 seconds : 135 links scanned, 119 files written (14869070 bytes overall) [14830702 bytes received at 161203 bytes/sec], 159613 bytes transferred using HTTP compression in 1 files, ratio 51%, 33.7 requests per connection
+(15 errors, 0 warnings, 0 messages)
