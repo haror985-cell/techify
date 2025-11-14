@@ -1,8 +1,9 @@
 // Import Firebase modules
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+import { getFirestore, collection, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
 import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js';
+import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 
 // Initialize Firebase
 const firebaseConfig = {
@@ -19,6 +20,14 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const storage = getStorage(app);
 const analytics = getAnalytics(app);
+const auth = getAuth(app);
+
+// Check authentication
+onAuthStateChanged(auth, (user) => {
+    if (!user) {
+        window.location.href = 'login.html';
+    }
+});
 
 // Navigation
 document.querySelectorAll('.nav-link').forEach(link => {
@@ -38,23 +47,78 @@ document.querySelectorAll('.nav-link').forEach(link => {
 // Load Dashboard Stats
 async function loadDashboardStats() {
     try {
-        const ordersSnapshot = await getDocs(collection(db, 'orders'));
+        const contactsSnapshot = await getDocs(collection(db, 'contacts'));
         const reviewsSnapshot = await getDocs(collection(db, 'reviews'));
+        const portfolioSnapshot = await getDocs(collection(db, 'portfolio'));
+        const servicesSnapshot = await getDocs(collection(db, 'services'));
         
-        let totalSales = 0;
-        ordersSnapshot.forEach(doc => {
-            totalSales += doc.data().amount || 0;
-        });
-        
-        document.getElementById('totalSales').textContent = '$' + totalSales.toLocaleString();
-        document.getElementById('totalOrders').textContent = ordersSnapshot.size;
+        // Update stats
+        document.getElementById('totalOrders').textContent = portfolioSnapshot.size;
         document.getElementById('totalReviews').textContent = reviewsSnapshot.size;
+        document.getElementById('totalVisitors').textContent = contactsSnapshot.size;
         
-        const contactCount = await getContactCount();
-        document.getElementById('contactBadge').textContent = contactCount;
+        // Update contact badge
+        document.getElementById('contactBadge').textContent = contactsSnapshot.size;
+        
+        // Load real chart data
+        loadRealChart(contactsSnapshot, portfolioSnapshot);
     } catch (error) {
         console.error('Error loading stats:', error);
     }
+}
+
+// Load Real Chart with actual data
+function loadRealChart(contactsSnapshot, portfolioSnapshot) {
+    const ctx = document.getElementById('salesChart');
+    if (!ctx) return;
+    
+    // Process data by month
+    const monthlyData = {};
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    
+    contactsSnapshot.forEach(doc => {
+        const data = doc.data();
+        if (data.createdAt) {
+            const date = data.createdAt.toDate();
+            const month = months[date.getMonth()];
+            monthlyData[month] = (monthlyData[month] || 0) + 1;
+        }
+    });
+    
+    const chartData = months.map(month => monthlyData[month] || 0);
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Contacts Received',
+                data: chartData,
+                borderColor: '#6421FF',
+                backgroundColor: 'rgba(100, 33, 255, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
 }
 
 // Reviews Management
@@ -164,11 +228,11 @@ window.addPricing = async function() {
         const featuresString = formData.get('features');
         const featuresArray = featuresString.split(',').map(f => f.trim());
         
-        await db.collection('pricing').add({
+        await addDoc(collection(db, 'pricing'), {
             planName: formData.get('planName'),
             price: formData.get('price'),
             features: featuresArray,
-            createdAt: new Date()
+            createdAt: serverTimestamp()
         });
         
         showSuccessPopup('Pricing plan added successfully!');
@@ -186,11 +250,11 @@ window.addService = async function() {
     const formData = new FormData(form);
     
     try {
-        await db.collection('services').add({
+        await addDoc(collection(db, 'services'), {
             serviceName: formData.get('serviceName'),
             description: formData.get('description'),
             icon: formData.get('icon'),
-            createdAt: new Date()
+            createdAt: serverTimestamp()
         });
         
         showSuccessPopup('Service added successfully!');
@@ -208,7 +272,7 @@ window.addBlog = async function() {
     const formData = new FormData(form);
     
     try {
-        await db.collection('blog').add({
+        await addDoc(collection(db, 'blog'), {
             title: formData.get('title'),
             author: formData.get('author'),
             date: formData.get('date'),
@@ -216,7 +280,7 @@ window.addBlog = async function() {
             excerpt: formData.get('excerpt'),
             content: formData.get('content'),
             imageUrl: formData.get('imageUrl'),
-            createdAt: new Date()
+            createdAt: serverTimestamp()
         });
         
         showSuccessPopup('Blog post added successfully!');
@@ -283,15 +347,15 @@ async function loadContacts() {
     contactsList.innerHTML = '<tr><td colspan="7" class="text-center">Loading...</td></tr>';
     
     try {
-        const querySnapshot = await db.collection('contacts').get();
+        const querySnapshot = await getDocs(collection(db, 'contacts'));
         if (querySnapshot.empty) {
             contactsList.innerHTML = '<tr><td colspan="7" class="text-center">No contact inquiries yet</td></tr>';
             return;
         }
         
         contactsList.innerHTML = '';
-        querySnapshot.forEach((doc) => {
-            const contact = doc.data();
+        querySnapshot.forEach((docSnap) => {
+            const contact = docSnap.data();
             const date = contact.createdAt && contact.createdAt.toDate ? contact.createdAt.toDate().toLocaleDateString() : 'N/A';
             contactsList.innerHTML += `
                 <tr>
@@ -302,7 +366,7 @@ async function loadContacts() {
                     <td>${contact.message.substring(0, 30)}...</td>
                     <td>${date}</td>
                     <td>
-                        <button class="btn btn-sm btn-danger" onclick="deleteContact('${doc.id}')">
+                        <button class="btn btn-sm btn-danger" onclick="deleteContact('${docSnap.id}')">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>
@@ -311,6 +375,7 @@ async function loadContacts() {
         });
     } catch (error) {
         console.error('Error loading contacts:', error);
+        contactsList.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Error loading contacts</td></tr>';
     }
 }
 
@@ -318,25 +383,21 @@ window.deleteContact = async function(id) {
     if (!confirm('Are you sure you want to delete this contact?')) return;
     
     try {
-        await db.collection('contacts').doc(id).delete();
+        await deleteDoc(doc(db, 'contacts', id));
         showSuccessPopup('Contact deleted successfully!');
         loadContacts();
+        loadDashboardStats();
     } catch (error) {
         console.error('Error deleting contact:', error);
         showErrorPopup('Error deleting contact.');
     }
 }
 
-async function getContactCount() {
-    const querySnapshot = await db.collection('contacts').get();
-    return querySnapshot.size;
-}
-
 window.deleteProject = async function(id) {
     if (!confirm('Are you sure you want to delete this project?')) return;
     
     try {
-        await db.collection('portfolio').doc(id).delete();
+        await deleteDoc(doc(db, 'portfolio', id));
         showSuccessPopup('Project deleted successfully!');
         loadPortfolio();
     } catch (error) {
@@ -351,15 +412,15 @@ async function loadPricing() {
     pricingList.innerHTML = '<tr><td colspan="4" class="text-center">Loading...</td></tr>';
     
     try {
-        const querySnapshot = await db.collection('pricing').get();
+        const querySnapshot = await getDocs(collection(db, 'pricing'));
         if (querySnapshot.empty) {
             pricingList.innerHTML = '<tr><td colspan="4" class="text-center">No pricing plans added yet</td></tr>';
             return;
         }
         
         pricingList.innerHTML = '';
-        querySnapshot.forEach((doc) => {
-            const plan = doc.data();
+        querySnapshot.forEach((docSnap) => {
+            const plan = docSnap.data();
             const features = Array.isArray(plan.features) ? plan.features.join(', ') : plan.features;
             pricingList.innerHTML += `
                 <tr>
@@ -367,7 +428,7 @@ async function loadPricing() {
                     <td>${plan.price}</td>
                     <td>${features}</td>
                     <td>
-                        <button class="btn btn-sm btn-danger" onclick="deletePricing('${doc.id}')">
+                        <button class="btn btn-sm btn-danger" onclick="deletePricing('${docSnap.id}')">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>
@@ -383,7 +444,7 @@ window.deletePricing = async function(id) {
     if (!confirm('Are you sure you want to delete this pricing plan?')) return;
     
     try {
-        await db.collection('pricing').doc(id).delete();
+        await deleteDoc(doc(db, 'pricing', id));
         showSuccessPopup('Pricing plan deleted successfully!');
         loadPricing();
     } catch (error) {
@@ -398,22 +459,22 @@ async function loadServices() {
     servicesList.innerHTML = '<tr><td colspan="4" class="text-center">Loading...</td></tr>';
     
     try {
-        const querySnapshot = await db.collection('services').get();
+        const querySnapshot = await getDocs(collection(db, 'services'));
         if (querySnapshot.empty) {
             servicesList.innerHTML = '<tr><td colspan="4" class="text-center">No services added yet</td></tr>';
             return;
         }
         
         servicesList.innerHTML = '';
-        querySnapshot.forEach((doc) => {
-            const service = doc.data();
+        querySnapshot.forEach((docSnap) => {
+            const service = docSnap.data();
             servicesList.innerHTML += `
                 <tr>
                     <td>${service.serviceName}</td>
                     <td>${service.description}</td>
                     <td><i class="${service.icon}"></i> ${service.icon}</td>
                     <td>
-                        <button class="btn btn-sm btn-danger" onclick="deleteService('${doc.id}')">
+                        <button class="btn btn-sm btn-danger" onclick="deleteService('${docSnap.id}')">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>
@@ -429,7 +490,7 @@ window.deleteService = async function(id) {
     if (!confirm('Are you sure you want to delete this service?')) return;
     
     try {
-        await db.collection('services').doc(id).delete();
+        await deleteDoc(doc(db, 'services', id));
         showSuccessPopup('Service deleted successfully!');
         loadServices();
     } catch (error) {
@@ -444,15 +505,15 @@ async function loadBlog() {
     blogList.innerHTML = '<tr><td colspan="5" class="text-center">Loading...</td></tr>';
     
     try {
-        const querySnapshot = await db.collection('blog').get();
+        const querySnapshot = await getDocs(collection(db, 'blog'));
         if (querySnapshot.empty) {
             blogList.innerHTML = '<tr><td colspan="5" class="text-center">No blog posts added yet</td></tr>';
             return;
         }
         
         blogList.innerHTML = '';
-        querySnapshot.forEach((doc) => {
-            const blog = doc.data();
+        querySnapshot.forEach((docSnap) => {
+            const blog = docSnap.data();
             blogList.innerHTML += `
                 <tr>
                     <td>${blog.title}</td>
@@ -460,7 +521,7 @@ async function loadBlog() {
                     <td>${blog.date}</td>
                     <td>${blog.category}</td>
                     <td>
-                        <button class="btn btn-sm btn-danger" onclick="deleteBlog('${doc.id}')">
+                        <button class="btn btn-sm btn-danger" onclick="deleteBlog('${docSnap.id}')">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>
@@ -476,7 +537,7 @@ window.deleteBlog = async function(id) {
     if (!confirm('Are you sure you want to delete this blog post?')) return;
     
     try {
-        await db.collection('blog').doc(id).delete();
+        await deleteDoc(doc(db, 'blog', id));
         showSuccessPopup('Blog post deleted successfully!');
         loadBlog();
     } catch (error) {
@@ -488,7 +549,7 @@ window.deleteBlog = async function(id) {
 // Save About
 window.saveAbout = async function() {
     try {
-        await db.collection('settings').doc('about').set({
+        await setDoc(doc(db, 'settings', 'about'), {
             title: document.getElementById('aboutTitle').value,
             description: document.getElementById('aboutDescription').value,
             videoUrl: document.getElementById('aboutVideo').value,
@@ -505,7 +566,7 @@ window.saveAbout = async function() {
 // Save Footer
 window.saveFooter = async function() {
     try {
-        await db.collection('settings').doc('footer').set({
+        await setDoc(doc(db, 'settings', 'footer'), {
             description: document.getElementById('footerDescription').value,
             address: document.getElementById('footerAddress').value,
             phone: document.getElementById('footerPhone').value,
@@ -525,7 +586,7 @@ window.saveFooter = async function() {
 // Save Navbar
 window.saveNavbar = async function() {
     try {
-        await db.collection('settings').doc('navbar').set({
+        await setDoc(doc(db, 'settings', 'navbar'), {
             phone: document.getElementById('navbarPhone').value,
             promo: document.getElementById('navbarPromo').value
         });
@@ -533,6 +594,52 @@ window.saveNavbar = async function() {
     } catch (error) {
         console.error('Error saving navbar:', error);
         showErrorPopup('Error saving navbar settings.');
+    }
+}
+
+// Save Social Media Settings
+window.saveSocialSettings = async function() {
+    try {
+        await setDoc(doc(db, 'settings', 'social'), {
+            facebook: document.getElementById('socialFacebook').value,
+            twitter: document.getElementById('socialTwitter').value,
+            linkedin: document.getElementById('socialLinkedin').value,
+            instagram: document.getElementById('socialInstagram').value,
+            youtube: document.getElementById('socialYoutube').value
+        });
+        showSuccessPopup('Social media settings updated successfully!');
+    } catch (error) {
+        console.error('Error saving social settings:', error);
+        showErrorPopup('Error saving social media settings.');
+    }
+}
+
+// Load Social Settings
+async function loadSocialSettings() {
+    try {
+        const docRef = doc(db, 'settings', 'social');
+        const docSnap = await getDoc(docRef);
+        
+        if (docSnap.exists()) {
+            const data = docSnap.data();
+            document.getElementById('socialFacebook').value = data.facebook || '';
+            document.getElementById('socialTwitter').value = data.twitter || '';
+            document.getElementById('socialLinkedin').value = data.linkedin || '';
+            document.getElementById('socialInstagram').value = data.instagram || '';
+            document.getElementById('socialYoutube').value = data.youtube || '';
+        }
+    } catch (error) {
+        console.error('Error loading social settings:', error);
+    }
+}
+
+// Logout function
+window.logout = async function() {
+    try {
+        await signOut(auth);
+        window.location.href = 'login.html';
+    } catch (error) {
+        console.error('Error logging out:', error);
     }
 }
 
@@ -617,6 +724,9 @@ function loadPageData(page) {
             break;
         case 'contacts':
             loadContacts();
+            break;
+        case 'social':
+            loadSocialSettings();
             break;
     }
 }

@@ -185,6 +185,9 @@
             <a class="nav-link" href="#" data-page="navbar">
                 <i class="fas fa-bars"></i> Navbar Settings
             </a>
+            <a class="nav-link" href="#" data-page="social">
+                <i class="fas fa-share-alt"></i> Social Media
+            </a>
         </nav>
     </div>
 
@@ -194,7 +197,7 @@
             <div class="topbar">
                 <h4 class="mb-0">Dashboard Overview</h4>
                 <div>
-                    <button class="btn btn-primary"><i class="fas fa-bell"></i> Notifications</button>
+                    <button class="btn btn-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
                 </div>
             </div>
 
@@ -563,6 +566,40 @@
                     <div class="mb-3">
                         <label class="form-label">Promotion Message</label>
                         <input type="text" class="form-control" id="navbarPromo" value="Flat 30% discount on all development services — valid this month only">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Social Media Settings Page -->
+        <div id="social" class="page-content">
+            <div class="topbar">
+                <h4 class="mb-0">Social Media Settings</h4>
+                <button class="btn btn-primary" onclick="saveSocialSettings()">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fa-brands fa-facebook"></i> Facebook URL</label>
+                        <input type="url" class="form-control" id="socialFacebook" placeholder="https://www.facebook.com/yourpage">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fa-brands fa-twitter"></i> Twitter URL</label>
+                        <input type="url" class="form-control" id="socialTwitter" placeholder="https://twitter.com/yourprofile">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fa-brands fa-linkedin"></i> LinkedIn URL</label>
+                        <input type="url" class="form-control" id="socialLinkedin" placeholder="https://www.linkedin.com/company/yourcompany">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fa-brands fa-instagram"></i> Instagram URL</label>
+                        <input type="url" class="form-control" id="socialInstagram" placeholder="https://www.instagram.com/yourprofile">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fa-brands fa-youtube"></i> YouTube URL</label>
+                        <input type="url" class="form-control" id="socialYoutube" placeholder="https://www.youtube.com/c/yourchannel">
                     </div>
                 </div>
             </div>
