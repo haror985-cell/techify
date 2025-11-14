@@ -1440,10 +1440,23 @@ section {
   text-transform: uppercase;
   color: var(--white);
   z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 @media only screen and (max-width: 767px) {
   .loader-wrap .loader-wrap-heading .load-text {
-    font-size: 50px;
+    font-size: 32px;
+  }
+}
+@media only screen and (max-width: 480px) {
+  .loader-wrap .loader-wrap-heading .load-text {
+    font-size: 24px;
+  }
+}
+@media only screen and (max-width: 360px) {
+  .loader-wrap .loader-wrap-heading .load-text {
+    font-size: 20px;
   }
 }
 
@@ -4726,6 +4739,49 @@ section {
 @media (max-width: 575px) {
   .hero-area {
     margin-top: 80px;
+  }
+  
+  /* Mobile header fixes */
+  .header-area .header-main-inner {
+    padding: 0 10px;
+  }
+  
+  .header-area .header-logo img {
+    width: 100px;
+  }
+  
+  .header-area .side-toggle {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+  
+  /* Mobile menu spacing */
+  .mobile-menu.mean-container .mean-nav ul li a {
+    font-size: 16px;
+    padding: 12px 0;
+  }
+  
+  /* Mobile footer fixes */
+  .footer-widget-wrapper {
+    padding-top: 60px;
+    padding-bottom: 40px;
+  }
+  
+  .footer-widget-title {
+    font-size: 18px;
+  }
+  
+  /* Mobile button fixes */
+  .rr-btn {
+    padding: 14px 24px;
+    font-size: 14px;
+  }
+  
+  /* Mobile section titles */
+  .section-title {
+    font-size: 24px;
+    line-height: 1.3;
   }
 }
 
